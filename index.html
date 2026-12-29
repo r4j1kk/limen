@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LIMEN — Threshold of Perception</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="world-canvas"></canvas>
+
+  <!-- Subtle organic film grain & atmospheric vignette -->
+  <div class="film-grain" aria-hidden="true"></div>
+  <div class="screen-vignette" id="screen-vignette" aria-hidden="true"></div>
+
+  <!-- Minimal Floating HUD (appears softly during play) -->
+  <header id="hud" class="hud hidden">
+    <div class="hud-left">
+      <div class="threshold-num" id="hud-num">I</div>
+      <div class="threshold-meta">
+        <div class="threshold-title" id="hud-title">FIGURE &amp; GROUND</div>
+        <div class="threshold-sub" id="hud-sub">WHAT IS SOLID?</div>
+      </div>
+      <div class="deaths-badge" id="deaths-badge" title="Times reality caught you">
+        <span class="death-icon">✦</span>
+        <span id="deaths-count">0</span>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <div class="threshold-dots" id="threshold-dots" title="Jump to any threshold"></div>
+      <button id="btn-phase" class="orb-btn" type="button" title="Shift Perception [SHIFT / E]">
+        <span class="orb-ring"></span>
+        <span class="orb-core"></span>
+      </button>
+      <button id="btn-reset" class="icon-btn" type="button" title="Reset Threshold [R]">↺</button>
+      <button id="btn-audio" class="icon-btn" type="button" title="Toggle Sound [M]">♪</button>
+    </div>
+  </header>
+
+  <!-- Whispered poetic prompt at bottom center -->
+  <div id="hud-whisper" class="hud-whisper hidden">
+    <span id="whisper-text">A / D MOVE · SPACE JUMP · SHIFT INVERT</span>
+  </div>
+
+  <!-- Ethereal Chapter Title Flash -->
+  <div id="chapter-flash" class="chapter-flash hidden">
+    <div class="cf-num" id="cf-num">THRESHOLD I</div>
+    <div class="cf-title" id="cf-title">FIGURE &amp; GROUND</div>
+    <div class="cf-line"></div>
+    <div class="cf-quote" id="cf-quote">Sometimes the emptiness is the only thing holding you up.</div>
+  </div>
+
+  <!-- Floating Poetic Thought / Reality Whisper -->
+  <div id="thought-toast" class="thought-toast hidden"></div>
+
+  <!-- Minimalist Gallery Title Screen (floats directly over live animated surreal scene) -->
+  <section id="title-screen" class="title-screen">
+    <div class="title-inner">
+      <div class="title-eyebrow">A STUDY IN PERCEPTION</div>
+      <h1 class="title-word">LIMEN</h1>
+      <div class="title-rule"></div>
+      <p class="title-epigraph" id="title-epigraph">Nothing looks the same twice.</p>
+      <button id="btn-enter" class="enter-btn" type="button">
+        <span>STEP THROUGH</span>
+      </button>
+      <div class="title-controls">
+        <span>A / D &nbsp;MOVE</span>
+        <span class="sep">·</span>
+        <span>SPACE &nbsp;JUMP</span>
+        <span class="sep">·</span>
+        <span>SHIFT / E &nbsp;PERCEIVE</span>
+        <span class="sep">·</span>
+        <span>PUSH &amp; CLIMB BOXES</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Luminous Dawn Ending Screen -->
+  <section id="ending-screen" class="ending-screen hidden">
+    <div class="ending-inner">
+      <div class="title-eyebrow dark">THRESHOLD XX · BEYOND</div>
+      <h2 class="ending-word">AWAKE</h2>
+      <div class="title-rule dark"></div>
+      <p class="ending-quote">
+        Right and wrong were only angles of light.<br/>
+        You stopped trusting the frame — and stepped into the open.
+      </p>
+      <div class="ending-stats">
+        <div class="estat"><span class="eval" id="stat-shifts">0</span><span class="elbl">SHIFTS</span></div>
+        <div class="estat"><span class="eval" id="stat-deaths">0</span><span class="elbl">TRAPS MET</span></div>
+        <div class="estat"><span class="eval" id="stat-lies">0</span><span class="elbl">LIES BROKEN</span></div>
+        <div class="estat"><span class="eval" id="stat-time">00:00</span><span class="elbl">TIME</span></div>
+      </div>
+      <div class="ending-profile" id="ending-profile">OBSERVER OF BOTH SIDES</div>
+      <div class="ending-actions">
+        <button id="btn-replay" class="enter-btn dark-btn" type="button"><span>WALK AGAIN</span></button>
+      </div>
+      <div class="ending-chapters" id="ending-chapters"></div>
+    </div>
+  </section>
+
+  <script src="js/sound.js"></script>
+  <script src="js/thresholds.js"></script>
+  <script src="js/engine.js"></script>
+</body>
+</html>
