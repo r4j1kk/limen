@@ -75,27 +75,27 @@
     </div>
   </section>
 
-  <!-- Luminous Dawn Ending Screen -->
+  <!-- Handcrafted Luminous Dawn Ending Screen (AWAKE & dawn scene rendered live on canvas) -->
   <section id="ending-screen" class="ending-screen hidden">
-    <div class="ending-inner">
-      <div class="title-eyebrow dark">THRESHOLD XX · BEYOND</div>
-      <h2 class="ending-word">AWAKE</h2>
-      <div class="title-rule dark"></div>
-      <p class="ending-quote">
-        Right and wrong were only angles of light.<br/>
-        You stopped trusting the frame — and stepped into the open.
-      </p>
-      <div class="ending-stats">
-        <div class="estat"><span class="eval" id="stat-shifts">0</span><span class="elbl">SHIFTS</span></div>
-        <div class="estat"><span class="eval" id="stat-deaths">0</span><span class="elbl">TRAPS MET</span></div>
-        <div class="estat"><span class="eval" id="stat-lies">0</span><span class="elbl">LIES BROKEN</span></div>
-        <div class="estat"><span class="eval" id="stat-time">00:00</span><span class="elbl">TIME</span></div>
+    <div class="ending-ui">
+      <h2 class="title-sr">AWAKE</h2>
+      <div class="ending-ledger-wrap">
+        <div class="ending-ledger" aria-label="Run statistics">
+          <div class="e-cell"><span class="e-val" id="stat-shifts">0</span><span class="e-lbl">SHIFTS</span></div>
+          <div class="e-cell"><span class="e-val" id="stat-deaths">0</span><span class="e-lbl">TRAPS MET</span></div>
+          <div class="e-cell"><span class="e-val" id="stat-lies">0</span><span class="e-lbl">LIES BROKEN</span></div>
+          <div class="e-cell"><span class="e-val" id="stat-time">00:00</span><span class="e-lbl">TIME</span></div>
+        </div>
+        <div class="ending-rank" id="ending-profile">OBSERVER OF BOTH SIDES</div>
       </div>
-      <div class="ending-profile" id="ending-profile">OBSERVER OF BOTH SIDES</div>
-      <div class="ending-actions">
-        <button id="btn-replay" class="enter-btn dark-btn" type="button"><span>WALK AGAIN</span></button>
+
+      <div class="ending-footer">
+        <div class="ending-actions">
+          <button id="btn-replay" class="enter-btn ending-replay-btn" type="button"><span>WALK AGAIN</span></button>
+          <button id="btn-ending-home" class="ending-home-btn" type="button">TITLE</button>
+        </div>
+        <div class="ending-chapters" id="ending-chapters" aria-label="Thresholds"></div>
       </div>
-      <div class="ending-chapters" id="ending-chapters"></div>
     </div>
   </section>
 
