@@ -28,6 +28,7 @@
   const elBtnEnter = document.getElementById("btn-enter");
   const elEndingScreen = document.getElementById("ending-screen");
   const elBtnReplay = document.getElementById("btn-replay");
+  const elBtnEndingHome = document.getElementById("btn-ending-home");
   const elEndingChapters = document.getElementById("ending-chapters");
 
   // Viewport
@@ -625,7 +626,7 @@
   function update(dt) {
     time += dt;
 
-    if (gameState === "title") {
+    if (gameState === "title" || gameState === "ending") {
       updateMotes(dt);
       return;
     }
@@ -1739,10 +1740,256 @@
     ctx.restore();
   }
 
+  function renderEndingScreenScene() {
+    // Full-bleed live animated dawn canvas matching the split-arc indie home screen!
+    // The frame that divided LIMEN has parted wide open into pale morning light,
+    // leaving a calm vertical golden horizon seam behind the Drifter on a smooth monolith slab.
+    const floorY = Math.round(vh * 0.755);
+    const unit = Math.min(vw / 1260, vh / 1000);
+    const breathe = Math.sin(time * 0.55);
+    const cx = vw * 0.5;
+    const drifterY = floorY - 22 * (unit * 3.0);
+
+    // 1. Open luminous dawn sky gradient
+    const sky = ctx.createLinearGradient(0, 0, 0, floorY);
+    sky.addColorStop(0, "#f8f1e2");
+    sky.addColorStop(0.55, "#ebe2d1");
+    sky.addColorStop(1, "#cfd9da");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, vw, vh);
+
+    // 2. Central radiant dawn glow & soft diagonal morning light shafts
+    const glow = ctx.createRadialGradient(cx, floorY - 120 * unit, 12, cx, floorY - 120 * unit, Math.max(vw, vh) * 0.46);
+    glow.addColorStop(0, "rgba(255, 246, 214, 0.92)");
+    glow.addColorStop(0.36, "rgba(244, 214, 146, 0.34)");
+    glow.addColorStop(1, "rgba(244, 214, 146, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, vw, floorY);
+
+    ctx.save();
+    const beam = ctx.createLinearGradient(cx - 180 * unit, 0, cx + 220 * unit, floorY);
+    beam.addColorStop(0, "rgba(255, 249, 224, 0.28)");
+    beam.addColorStop(1, "rgba(255, 249, 224, 0)");
+    ctx.fillStyle = beam;
+    ctx.beginPath();
+    ctx.moveTo(cx - 150 * unit, 0);
+    ctx.lineTo(cx + 150 * unit, 0);
+    ctx.lineTo(cx + 390 * unit, floorY);
+    ctx.lineTo(cx - 340 * unit, floorY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // 3. Quiet distant astrolabe rings centered on the open horizon
+    ctx.save();
+    ctx.translate(cx, floorY - 165 * unit);
+    const ringRot = time * 0.045;
+    ctx.strokeStyle = "rgba(156, 108, 28, 0.14)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(0, 0, 235 * unit, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = "rgba(156, 108, 28, 0.08)";
+    ctx.beginPath(); ctx.arc(0, 0, 325 * unit, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = "rgba(156, 108, 28, 0.24)";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(0, 0, 235 * unit, ringRot - 0.5, ringRot + 0.5); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 235 * unit, ringRot + Math.PI - 0.5, ringRot + Math.PI + 0.5); ctx.stroke();
+    ctx.restore();
+
+    // 4. Soft distant misty spires & viaduct silhouettes (kept clear beneath the ledger!)
+    ctx.fillStyle = "rgba(148, 146, 134, 0.16)";
+    const spireSpan = Math.max(150, vw / 8);
+    for (let sx = -spireSpan * 0.4; sx < vw + spireSpan; sx += spireSpan) {
+      const h = (70 + (Math.round(sx) % 3) * 34) * unit;
+      ctx.beginPath();
+      ctx.moveTo(sx - spireSpan * 0.48, floorY);
+      ctx.lineTo(sx, floorY - h - 125 * unit);
+      ctx.lineTo(sx + spireSpan * 0.48, floorY);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.fillStyle = "rgba(122, 124, 122, 0.08)";
+    const pilStep = Math.max(260, vw / 4.2);
+    for (let px = pilStep * 0.2; px < vw + pilStep; px += pilStep) {
+      ctx.fillRect(px - 15 * unit, 0, 30 * unit, floorY);
+    }
+
+    // 5. Gentle parted dark veil wings framing the far left & right edges (the broken frame slid open!)
+    const wingBase = Math.max(28, vw * 0.052) + breathe * (vw * 0.004);
+    const drawWing = (isLeft) => {
+      ctx.save();
+      ctx.beginPath();
+      if (isLeft) {
+        ctx.moveTo(0, 0);
+        ctx.lineTo(wingBase * 1.15, 0);
+        ctx.quadraticCurveTo(wingBase * 0.42, floorY * 0.52, wingBase * 0.92, floorY);
+        ctx.lineTo(0, floorY);
+      } else {
+        ctx.moveTo(vw, 0);
+        ctx.lineTo(vw - wingBase * 1.15, 0);
+        ctx.quadraticCurveTo(vw - wingBase * 0.42, floorY * 0.52, vw - wingBase * 0.92, floorY);
+        ctx.lineTo(vw, floorY);
+      }
+      ctx.closePath();
+      const wg = ctx.createLinearGradient(0, 0, 0, floorY);
+      wg.addColorStop(0, "rgba(16, 20, 30, 0.88)");
+      wg.addColorStop(1, "rgba(24, 28, 40, 0.94)");
+      ctx.fillStyle = wg;
+      ctx.fill();
+
+      // Delicate gold hairline marking the inner seam where the frame parted
+      ctx.strokeStyle = "rgba(230, 184, 90, 0.80)";
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      if (isLeft) {
+        ctx.moveTo(wingBase * 1.15, 0);
+        ctx.quadraticCurveTo(wingBase * 0.42, floorY * 0.52, wingBase * 0.92, floorY);
+      } else {
+        ctx.moveTo(vw - wingBase * 1.15, 0);
+        ctx.quadraticCurveTo(vw - wingBase * 0.42, floorY * 0.52, vw - wingBase * 0.92, floorY);
+      }
+      ctx.stroke();
+      ctx.restore();
+    };
+    drawWing(true);
+    drawWing(false);
+
+    // 6. Quiet open threshold doorway right behind the Drifter (empty glowing opening — no lock!)
+    const archW = 72 * unit;
+    const archH = 195 * unit;
+    const archTopY = floorY - archH;
+    const pulse = 0.86 + Math.sin(time * 1.6) * 0.14;
+    ctx.save();
+    const portalG = ctx.createLinearGradient(0, archTopY, 0, floorY);
+    portalG.addColorStop(0, `rgba(255, 248, 220, ${0.72 * pulse})`);
+    portalG.addColorStop(1, `rgba(255, 232, 166, ${0.26 * pulse})`);
+    ctx.fillStyle = portalG;
+    ctx.beginPath();
+    ctx.moveTo(cx - archW, floorY);
+    ctx.lineTo(cx - archW, archTopY + archW);
+    ctx.arc(cx, archTopY + archW, archW, Math.PI, 0, false);
+    ctx.lineTo(cx + archW, floorY);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(186, 134, 42, 0.55)";
+    ctx.lineWidth = 2.0;
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(255, 252, 240, 0.82)";
+    ctx.lineWidth = 1.0;
+    ctx.beginPath();
+    ctx.moveTo(cx - archW * 0.8, floorY);
+    ctx.lineTo(cx - archW * 0.8, archTopY + archW);
+    ctx.arc(cx, archTopY + archW, archW * 0.8, Math.PI, 0, false);
+    ctx.lineTo(cx + archW * 0.8, floorY);
+    ctx.stroke();
+    ctx.restore();
+
+    // 7. Gentle slow concentric dawn ripples behind the Drifter
+    for (let k = 0; k < 3; k++) {
+      const prog = (time * 0.2 + k * 0.33) % 1;
+      const rr = (44 + prog * 230) * unit;
+      ctx.strokeStyle = `rgba(196, 144, 48, ${((1 - prog) * 0.26).toFixed(3)})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(cx, drifterY - 12 * unit, rr, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // 8. Soft drifting golden & ink dust motes floating upward in morning light
+    for (const m of motes) {
+      ctx.fillStyle = m.layer === 0
+        ? `rgba(218, 166, 62, ${m.a * 0.72})`
+        : `rgba(255, 248, 224, ${m.a * 0.9})`;
+      ctx.beginPath();
+      ctx.arc((m.x / WW) * vw, (m.y / WH) * (floorY - 8), m.r * unit * 1.15, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 9. Smooth ZERO-clutter-line monolith floor spanning bottom (where HTML actions & I–XX index rest!)
+    const fg = ctx.createLinearGradient(0, floorY, 0, vh);
+    fg.addColorStop(0, "#1c212b");
+    fg.addColorStop(1, "#0b0e14");
+    ctx.fillStyle = fg;
+    ctx.fillRect(0, floorY, vw, vh - floorY);
+    ctx.fillStyle = "rgba(255, 242, 206, 0.45)";
+    ctx.fillRect(0, floorY, vw, 2.2 * unit);
+    const lipG = ctx.createLinearGradient(cx - archW * 1.6, 0, cx + archW * 1.6, 0);
+    lipG.addColorStop(0, "rgba(230, 184, 90, 0)");
+    lipG.addColorStop(0.5, "rgba(238, 198, 108, 0.72)");
+    lipG.addColorStop(1, "rgba(230, 184, 90, 0)");
+    ctx.fillStyle = lipG;
+    ctx.fillRect(cx - archW * 1.6, floorY, archW * 3.2, 2.4 * unit);
+
+    // Subtle grounded contact shadow beneath Drifter
+    ctx.fillStyle = "rgba(0, 0, 0, 0.34)";
+    ctx.beginPath();
+    ctx.ellipse(cx, floorY + 2 * unit, 44 * unit, 7 * unit, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 10. Live calm Drifter standing right before the open dawn threshold!
+    ctx.save();
+    const dScale = unit * 3.0;
+    const saved = { x: player.x, y: player.y, vx: player.vx, vy: player.vy, facing: player.facing, grounded: player.grounded, squashX: player.squashX, squashY: player.squashY, blinking: player.blinking, shockTimer: player.shockTimer, hasShard: player.hasShard, scarf: player.scarf };
+    player.x = 0; player.y = 0; player.vx = 0; player.vy = 0; player.facing = 1;
+    player.grounded = true; player.squashX = 1; player.squashY = 1; player.blinking = false; player.shockTimer = 0; player.hasShard = false;
+    player.scarf = [];
+    for (let i = 0; i < 10; i++) {
+      player.scarf.push({
+        x: -5 - i * 6.8,
+        y: -10 + Math.sin(time * 2.6 + i * 0.58) * (1.0 + i * 0.48) - i * 0.35
+      });
+    }
+    ctx.translate(cx, drifterY);
+    ctx.scale(dScale, dScale);
+    const prevInv = inverted;
+    inverted = false;
+    renderWanderer(true, false);
+    inverted = prevInv;
+    ctx.restore();
+    Object.assign(player, saved);
+
+    // 11. Iconic wide-spaced Georgia serif "AWAKE" drawn straight on canvas (mirroring title "LIMEN"!)
+    ctx.save();
+    const fSize = Math.round(Math.min(vw * 0.088, vh * 0.12));
+    ctx.font = `400 ${fSize}px Georgia, "Times New Roman", serif`;
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+    const word = "AWAKE";
+    const track = fSize * 0.36;
+    const widths = [...word].map((ch) => ctx.measureText(ch).width);
+    const totalW = widths.reduce((a, b) => a + b, 0) + track * (word.length - 1);
+    let tx = cx - totalW / 2;
+    const ty = vh * 0.135;
+    ctx.fillStyle = "#14171e";
+    [...word].forEach((ch, idx) => {
+      ctx.fillText(ch, tx, ty);
+      tx += widths[idx] + track;
+    });
+
+    // Crisp hairline divider + restrained poetic line
+    ctx.strokeStyle = "rgba(156, 108, 28, 0.52)";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(cx - fSize * 0.9, ty + fSize * 0.56);
+    ctx.lineTo(cx + fSize * 0.9, ty + fSize * 0.56);
+    ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.font = `italic ${Math.max(12, Math.round(fSize * 0.18))}px Georgia, serif`;
+    ctx.fillStyle = "rgba(48, 42, 34, 0.84)";
+    ctx.fillText("You stopped trusting the frame.", cx, ty + fSize * 0.82);
+    ctx.restore();
+  }
+
   function render() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (gameState === "title") {
       renderTitleScreenScene();
+      return;
+    }
+    if (gameState === "ending") {
+      renderEndingScreenScene();
       return;
     }
     const cam = computeCameraFrame();
@@ -2794,6 +3041,18 @@
     syncTitleEnterLabel();
     startGame(0);
   });
+  if (elBtnEndingHome) {
+    elBtnEndingHome.addEventListener("click", () => {
+      elBtnEndingHome.blur();
+      LimenAudio.unlock();
+      elEndingScreen.classList.add("hidden");
+      elHud.classList.add("hidden");
+      elWhisper.classList.add("hidden");
+      elTitleScreen.classList.remove("hidden");
+      syncTitleEnterLabel();
+      gameState = "title";
+    });
+  }
   elBtnPhase.addEventListener("click", () => { elBtnPhase.blur(); LimenAudio.unlock(); triggerPerceptionShift(); });
   elBtnReset.addEventListener("click", () => { elBtnReset.blur(); LimenAudio.unlock(); if (gameState === "playing") loadThreshold(tIndex, false); });
   elBtnAudio.addEventListener("click", () => {
