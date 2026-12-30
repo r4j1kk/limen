@@ -362,22 +362,42 @@ html, body {
   100% { opacity: 0; transform: translate(-50%, -16px); }
 }
 
-/* Title Screen */
+/* Handcrafted Indie Title Screen — zero blur/SaaS chrome, sits cleanly over the live split canvas */
 .title-screen {
   position: fixed;
   inset: 0;
   z-index: 20;
   display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
   align-items: center;
-  justify-content: center;
-  background: radial-gradient(ellipse at 50% 50%, rgba(15, 18, 30, 0.25) 0%, rgba(10, 12, 22, 0.68) 100%);
-  transition: opacity 0.8s ease;
+  background: transparent;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
 }
 
-.title-inner {
-  text-align: center;
-  color: var(--alabaster);
-  padding: 20px;
+.title-ui {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: clamp(22px, 5.2vh, 52px);
+}
+
+.title-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.title-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  pointer-events: auto;
 }
 
 .title-eyebrow {
@@ -391,17 +411,6 @@ html, body {
   color: #2d3840;
 }
 
-.title-word {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: clamp(58px, 10vw, 112px);
-  font-weight: 400;
-  letter-spacing: 0.34em;
-  text-indent: 0.34em;
-  line-height: 1;
-  text-shadow: 0 8px 40px rgba(0, 0, 0, 0.45), 0 0 60px rgba(224, 166, 59, 0.16);
-}
-
 .title-rule {
   width: 96px;
   height: 1px;
@@ -412,51 +421,77 @@ html, body {
   background: linear-gradient(90deg, transparent, rgba(23, 26, 32, 0.55), transparent);
 }
 
-.title-epigraph {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 17px;
-  letter-spacing: 0.06em;
-  opacity: 0.86;
-  margin: 0 0 34px;
-  min-height: 24px;
-  transition: opacity 0.4s ease;
-}
-
+/* Sharp bare hairline game-menu trigger (not a glossy SaaS pill!) */
 .enter-btn {
-  font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.3em;
-  text-indent: 0.3em;
-  color: var(--alabaster);
-  background: rgba(242, 237, 227, 0.08);
-  border: 1px solid rgba(242, 237, 227, 0.65);
-  border-radius: 999px;
-  padding: 15px 40px;
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  color: #e6b85a;
+  background: rgba(14, 17, 26, 0.82);
+  border: 1px solid rgba(230, 184, 90, 0.65);
+  border-radius: 2px;
+  padding: 12px 34px;
   cursor: pointer;
-  backdrop-filter: blur(8px);
-  transition: all 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  position: relative;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, letter-spacing 0.25s ease;
 }
+.enter-btn::before,
+.enter-btn::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 1px;
+  background: rgba(230, 184, 90, 0.65);
+  transition: width 0.25s ease, background 0.2s ease;
+}
+.enter-btn::before { right: 100%; margin-right: 10px; background: rgba(230, 184, 90, 0.72); }
+.enter-btn::after { left: 100%; margin-left: 10px; background: rgba(24, 28, 38, 0.58); }
 .enter-btn:hover {
-  background: var(--alabaster);
-  color: var(--ink);
-  transform: translateY(-2px);
-  box-shadow: 0 14px 40px rgba(224, 166, 59, 0.35);
+  background: #e6b85a;
+  color: #111520;
+  border-color: #e6b85a;
+  letter-spacing: 0.38em;
+}
+.enter-btn:hover::before {
+  width: 24px;
+  background: #f2ede3;
+}
+.enter-btn:hover::after {
+  width: 24px;
+  background: #14171e;
 }
 
 .title-controls {
-  margin-top: 28px;
   font-size: 10px;
-  letter-spacing: 0.24em;
-  opacity: 0.6;
+  letter-spacing: 0.2em;
+  color: rgba(236, 230, 218, 0.88);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
   display: flex;
+  align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 12px;
+  background: rgba(10, 13, 20, 0.66);
+  padding: 6px 14px;
+  border-radius: 2px;
+  border: 1px solid rgba(242, 237, 227, 0.14);
+}
+.title-controls kbd {
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 1px 5px;
+  margin-right: 3px;
+  border: 1px solid rgba(242, 237, 227, 0.4);
+  border-radius: 2px;
+  color: #f2ede3;
+  background: rgba(255, 255, 255, 0.06);
 }
 .title-controls .sep {
-  opacity: 0.45;
+  opacity: 0.4;
 }
 
 /* Ending Screen (Luminous Dawn) */
