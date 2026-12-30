@@ -626,8 +626,6 @@
     time += dt;
 
     if (gameState === "title") {
-      const cyc = time % 6.2;
-      elTitleEpigraph.textContent = cyc > 4.2 && cyc < 5.4 ? "Trust neither side of the glass." : "Nothing looks the same twice.";
       updateMotes(dt);
       return;
     }
@@ -1458,8 +1456,295 @@
     ctx.restore();
   }
 
+  function renderTitleScreenScene() {
+    // Full-bleed live animated split-polarity indie title screen matching our cover art!
+    // Left half = warm alabaster light world, Right half = deep midnight dark world,
+    // divided top-to-bottom by a gently breathing sweeping golden arc right through 'M' & the Drifter!
+    const sway = Math.sin(time * 0.45) * (vw * 0.008);
+    const arcX = (y) => {
+      const t = y / vh;
+      return vw * (0.481 + 0.035 * t) - vw * 0.029 * Math.sin(Math.PI * t) + sway;
+    };
+    const floorY = Math.round(vh * 0.725);
+    const unit = Math.min(vw / 1260, vh / 1000);
+    const drifterY = floorY - 22 * (unit * 3.1);
+    const drifterX = arcX(drifterY);
+
+    const drawTitleHalf = (isLight) => {
+      // Sky gradient
+      const bg = ctx.createLinearGradient(0, 0, 0, vh);
+      if (isLight) {
+        bg.addColorStop(0, "#f7f1e6");
+        bg.addColorStop(0.62, "#ebe1cf");
+        bg.addColorStop(1, "#d5c9b4");
+      } else {
+        bg.addColorStop(0, "#0c101c");
+        bg.addColorStop(0.62, "#161b2c");
+        bg.addColorStop(1, "#201e2c");
+      }
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, vw, vh);
+
+      // Subtle breathing distant astrolabe rings centered on Drifter
+      ctx.save();
+      ctx.translate(drifterX, floorY - 190 * unit);
+      ctx.strokeStyle = isLight ? "rgba(156,103,18,0.11)" : "rgba(224,166,59,0.16)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(0, 0, 260 * unit, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = isLight ? "rgba(156,103,18,0.07)" : "rgba(224,166,59,0.10)";
+      ctx.beginPath(); ctx.arc(0, 0, 340 * unit, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+
+      // Quiet far gothic spires & viaduct arches
+      ctx.fillStyle = isLight ? "rgba(162,150,130,0.22)" : "rgba(22,28,46,0.68)";
+      const spireSpan = Math.max(140, vw / 8);
+      for (let sx = -spireSpan * 0.5; sx < vw + spireSpan; sx += spireSpan) {
+        const h = (140 + (Math.round(sx) % 3) * 55) * unit;
+        ctx.beginPath();
+        ctx.moveTo(sx - spireSpan * 0.45, floorY);
+        ctx.lineTo(sx, floorY - h - 220 * unit);
+        ctx.lineTo(sx + spireSpan * 0.45, floorY);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.fillStyle = isLight ? "rgba(128,118,104,0.16)" : "rgba(15,19,32,0.58)";
+      const pilStep = Math.max(240, vw / 4.2);
+      for (let px = pilStep * 0.25; px < vw + pilStep; px += pilStep) {
+        ctx.fillRect(px - 18 * unit, 0, 36 * unit, floorY);
+      }
+
+      // Soft sweeping volumetric beam
+      const beam = ctx.createLinearGradient(vw * 0.1, 0, vw * 0.85, vh);
+      beam.addColorStop(0, isLight ? "rgba(255,246,214,0.34)" : "rgba(130,188,242,0.12)");
+      beam.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = beam;
+      ctx.beginPath();
+      ctx.moveTo(vw * 0.12, 0); ctx.lineTo(vw * 0.36, 0);
+      ctx.lineTo(vw * 0.74, vh); ctx.lineTo(vw * 0.46, vh);
+      ctx.closePath(); ctx.fill();
+
+      // Subtle swaying hanging lanterns (kept cleanly clear of title!)
+      const lants = [
+        [vw * 0.12, vh * 0.41, 0],
+        [vw * 0.32, vh * 0.36, vh * 0.29],
+        [vw * 0.69, vh * 0.35, vh * 0.29],
+        [vw * 0.89, vh * 0.39, 0]
+      ];
+      lants.forEach(([lx, ly, yTop], i) => {
+        const sw = Math.sin(time * 0.95 + i * 1.9) * 6 * unit;
+        ctx.strokeStyle = isLight ? "rgba(23,26,32,0.17)" : "rgba(200,190,175,0.2)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(lx, yTop); ctx.lineTo(lx + sw, ly - 9 * unit); ctx.stroke();
+        const lg = ctx.createRadialGradient(lx + sw, ly, 2, lx + sw, ly, 86 * unit);
+        lg.addColorStop(0, isLight ? "rgba(255,210,110,0.34)" : "rgba(255,204,96,0.34)");
+        lg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = lg;
+        ctx.beginPath(); ctx.arc(lx + sw, ly, 86 * unit, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = isLight ? "rgba(42,36,28,0.5)" : "rgba(255,232,165,0.9)";
+        ctx.beginPath(); ctx.arc(lx + sw, ly, 5 * unit, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = isLight ? "rgba(23,26,32,0.38)" : "rgba(20,22,30,0.65)";
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(lx + sw - 8 * unit, ly - 8 * unit, 16 * unit, 16 * unit);
+      });
+
+      // Smooth ZERO-clutter-lines slabs (inverted between halves!)
+      const drawSmooth = (x, y, w, h, phase) => {
+        const solid = phase === "both" || (phase === "a" && isLight) || (phase === "b" && !isLight);
+        if (solid) {
+          ctx.fillStyle = isLight ? "rgba(10,12,20,0.16)" : "rgba(0,0,0,0.42)";
+          ctx.fillRect(x + 3, y + h, w - 4, 10 * unit);
+          const sg = ctx.createLinearGradient(0, y, 0, y + h);
+          if (isLight) { sg.addColorStop(0, "#222730"); sg.addColorStop(1, "#0e1117"); }
+          else { sg.addColorStop(0, "#f4eee0"); sg.addColorStop(1, "#cec4b0"); }
+          ctx.fillStyle = sg;
+          ctx.fillRect(x, y, w, h);
+          ctx.fillStyle = isLight ? "rgba(255,246,224,0.38)" : "rgba(255,255,255,0.88)";
+          ctx.fillRect(x, y, w, 3.5 * unit);
+          ctx.strokeStyle = isLight ? "rgba(8,10,14,0.7)" : "rgba(224,180,96,0.52)";
+          ctx.lineWidth = 1.4;
+          ctx.strokeRect(x, y, w, h);
+          if (h <= 46 * unit) {
+            ctx.strokeStyle = isLight ? "rgba(24,28,36,0.22)" : "rgba(242,237,227,0.28)";
+            ctx.lineWidth = 1.1;
+            for (let vx = x + 36 * unit; vx < x + w - 20 * unit; vx += 56 * unit) {
+              const vl = (20 + ((Math.round(vx) * 13) % 24)) * unit;
+              const vsw = Math.sin(time * 2.0 + vx * 0.02) * 3.5 * unit;
+              ctx.beginPath(); ctx.moveTo(vx, y + h); ctx.quadraticCurveTo(vx + vsw * 0.5, y + h + vl * 0.5, vx + vsw, y + h + vl); ctx.stroke();
+            }
+          }
+        } else {
+          ctx.strokeStyle = isLight ? "rgba(23,26,32,0.34)" : "rgba(242,237,227,0.36)";
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([7, 6]);
+          ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+          ctx.setLineDash([]);
+        }
+      };
+
+      // Unified bottom monolith floor (BLACK left, WHITE right!)
+      drawSmooth(0, floorY, vw, vh - floorY, "both");
+      // Floating asymmetric slabs
+      drawSmooth(vw * 0.11, vh * 0.555, 190 * unit, 34 * unit, "a");
+      drawSmooth(vw * 0.29, vh * 0.435, 145 * unit, 30 * unit, "b");
+      drawSmooth(vw * 0.62, vh * 0.565, 175 * unit, 34 * unit, "b");
+      drawSmooth(vw * 0.785, vh * 0.455, 195 * unit, 36 * unit, "both");
+
+      // Subtle concentric pulsing shockwave ripples centered on the Drifter
+      const rc = isLight ? "rgba(218,164,58," : "rgba(92,200,200,";
+      for (let k = 0; k < 3; k++) {
+        const prog = ((time * 0.28 + k * 0.33) % 1);
+        const rr = (45 + prog * 210) * unit;
+        ctx.strokeStyle = rc + ((1 - prog) * 0.36).toFixed(3) + ")";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(drifterX, drifterY, rr, 0, Math.PI * 2); ctx.stroke();
+      }
+
+      // Floating glowing golden Shard & distant arched doorway on the right side
+      const shx = vw * 0.62 + 87 * unit;
+      const shy = vh * 0.565 - 52 * unit + Math.sin(time * 2.6) * 6 * unit;
+      ctx.save();
+      ctx.translate(shx, shy);
+      ctx.rotate(time * 0.65);
+      ctx.shadowColor = "#ffe7a0";
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = "#ffe7a0";
+      ctx.beginPath();
+      ctx.moveTo(0, -16 * unit); ctx.lineTo(10 * unit, 0); ctx.lineTo(0, 16 * unit); ctx.lineTo(-10 * unit, 0);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.beginPath();
+      ctx.moveTo(0, -8 * unit); ctx.lineTo(4.5 * unit, 0); ctx.lineTo(0, 8 * unit); ctx.lineTo(-4.5 * unit, 0);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+
+      const dx = vw * 0.785 + 97 * unit;
+      const dy = vh * 0.455 - 52 * unit;
+      const ap = 0.78 + Math.sin(time * 2.4) * 0.22;
+      ctx.save();
+      ctx.translate(dx, dy);
+      ctx.shadowColor = "#ffe7a0";
+      ctx.shadowBlur = 22 * ap;
+      ctx.fillStyle = `rgba(255,235,175,${0.26 * ap})`;
+      ctx.strokeStyle = isLight ? "#9c6712" : "#ffe7a0";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(-26 * unit, 52 * unit); ctx.lineTo(-26 * unit, -12 * unit);
+      ctx.arc(0, -12 * unit, 26 * unit, Math.PI, 0, false);
+      ctx.lineTo(26 * unit, 52 * unit); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      // Drifting ambient motes
+      for (const m of motes) {
+        ctx.fillStyle = isLight ? `rgba(23,26,32,${m.a * 0.35})` : `rgba(242,237,227,${m.a * 0.85})`;
+        ctx.beginPath();
+        ctx.arc((m.x / WW) * vw, (m.y / WH) * (floorY - 12), m.r * unit * 1.15, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Live animated Drifter standing RIGHT on the sweeping golden arc!
+      ctx.save();
+      const dScale = unit * 3.1;
+      const saved = { x: player.x, y: player.y, vx: player.vx, vy: player.vy, facing: player.facing, grounded: player.grounded, squashX: player.squashX, squashY: player.squashY, blinking: player.blinking, shockTimer: player.shockTimer, hasShard: player.hasShard, scarf: player.scarf };
+      player.x = 0; player.y = 0; player.vx = 0; player.vy = 0; player.facing = 1;
+      player.grounded = true; player.squashX = 1; player.squashY = 1; player.blinking = false; player.shockTimer = 0; player.hasShard = false;
+      player.scarf = [];
+      for (let i = 0; i < 10; i++) {
+        player.scarf.push({
+          x: -5 - i * 6.4,
+          y: -10 + Math.sin(time * 3.4 + i * 0.65) * (1.2 + i * 0.55)
+        });
+      }
+      ctx.translate(drifterX, drifterY);
+      ctx.scale(dScale, dScale);
+      const prevLight = inverted;
+      inverted = !isLight; // ensure renderWanderer draws pure black on light, pure white on dark
+      renderWanderer(isLight, false);
+      inverted = prevLight;
+      ctx.restore();
+      Object.assign(player, saved);
+
+      // Iconic wide-spaced Georgia serif LIMEN title rendered INSIDE each world so the arc splits 'M'!
+      ctx.save();
+      const fSize = Math.round(Math.min(vw * 0.105, vh * 0.145));
+      ctx.font = `400 ${fSize}px Georgia, "Times New Roman", serif`;
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "left";
+      const word = "LIMEN";
+      const track = fSize * 0.34;
+      const widths = [...word].map((ch) => ctx.measureText(ch).width);
+      const totalW = widths.reduce((a, b) => a + b, 0) + track * (word.length - 1);
+      let tx = vw / 2 - totalW / 2;
+      const ty = vh * 0.145;
+      ctx.fillStyle = isLight ? "#14171e" : "#f4eee2";
+      [...word].forEach((ch, idx) => {
+        ctx.fillText(ch, tx, ty);
+        tx += widths[idx] + track;
+      });
+      // Thin crisp hairline + minimal subtitle below
+      ctx.strokeStyle = isLight ? "rgba(20,23,30,0.52)" : "rgba(232,186,88,0.68)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(vw / 2 - fSize * 0.85, ty + fSize * 0.56); ctx.lineTo(vw / 2 + fSize * 0.85, ty + fSize * 0.56); ctx.stroke();
+      ctx.textAlign = "center";
+      ctx.font = `italic ${Math.max(12, Math.round(fSize * 0.19))}px Georgia, serif`;
+      ctx.fillStyle = isLight ? "rgba(58,50,38,0.85)" : "rgba(232,212,170,0.86)";
+      ctx.fillText("T H R E S H O L D   O F   P E R C E P T I O N", vw / 2, ty + fSize * 0.80);
+      ctx.restore();
+    };
+
+    // 1. Render full light world on the left
+    drawTitleHalf(true);
+
+    // 2. Clip & render full dark world to the right of the sweeping curved arc!
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(arcX(0), 0);
+    for (let y = 0; y <= vh; y += 16) ctx.lineTo(arcX(y), y);
+    ctx.lineTo(vw, vh);
+    ctx.lineTo(vw, 0);
+    ctx.closePath();
+    ctx.clip();
+    drawTitleHalf(false);
+    ctx.restore();
+
+    // 3. Crisp glowing golden sweeping arc line + trailing dashed hairline + subtle cyan/rose glint!
+    ctx.save();
+    const traceArc = (ox = 0) => {
+      ctx.beginPath();
+      ctx.moveTo(arcX(0) + ox, 0);
+      for (let y = 0; y <= vh; y += 16) ctx.lineTo(arcX(y) + ox, y);
+    };
+    ctx.strokeStyle = "rgba(232,182,74,0.34)";
+    ctx.lineWidth = 14;
+    traceArc(); ctx.stroke();
+
+    ctx.strokeStyle = "#eebe52";
+    ctx.shadowColor = "#e6b44c";
+    ctx.shadowBlur = 16;
+    ctx.lineWidth = 3.2;
+    traceArc(); ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    ctx.strokeStyle = "rgba(244,238,226,0.58)";
+    ctx.lineWidth = 1.3;
+    ctx.setLineDash([10, 8]);
+    traceArc(11 * unit); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.strokeStyle = "rgba(92,200,200,0.34)";
+    ctx.lineWidth = 1.1;
+    traceArc(-4); ctx.stroke();
+    ctx.strokeStyle = "rgba(227,93,106,0.32)";
+    traceArc(4); ctx.stroke();
+    ctx.restore();
+  }
+
   function render() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (gameState === "title") {
+      renderTitleScreenScene();
+      return;
+    }
     const cam = computeCameraFrame();
 
     // True Expanding Circular Conversion Lens!
